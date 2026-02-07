@@ -12,8 +12,15 @@ const keycloakConfig: KeycloakConfig = {
 const keycloak = new Keycloak(keycloakConfig);
 
 const App: React.FC = () => {
+  // Включение PKCE: важно указать pkceMethod при инициализации
   return (
-    <ReactKeycloakProvider authClient={keycloak}>
+    <ReactKeycloakProvider
+      authClient={keycloak}
+      initOptions={{
+        onLoad: 'login-required',
+        pkceMethod: 'S256', // включает PKCE с SHA-256
+      }}
+    >
       <div className="App">
         <ReportPage />
       </div>

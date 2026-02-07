@@ -1,1 +1,50 @@
+# Задание 1. Повышение безопасности системы
+
+## Задача 1. Архитектурное решение и диаграмма C4 для управления учётными данными пользователя
+
+```markdown
+Решение должно учитывать и обеспечивать следующие аспекты:
+
+- Унификацию доступа в системе BionicPRO. Это будет осуществляться через запрос данных учётных записей из внешнего
+  источника, который расположен в стране представительства компании. Принципы локального хранения персональной и
+  медицинской информации не должны быть нарушены.
+- Безопасную схему работы с access- и refresh-токенами, которая исключает передачу фронтенду токенов, которые были
+  получены от IdP.
+- Возможность поддержки аутентификации пользователей через различные внешние удостоверяющие службы, действующие в разных
+  странах.
+```
+
+[Диаграмма C4](Tasks/Task1/BionicPRO_C4_model.drawio.xml)
+
+![BionicPRO_C4_model.drawio.png](Tasks/Task1/BionicPRO_C4_model.drawio.png)
+
+## Задача 2. Улучшить безопасность существующего приложения, заменив Code Grant на PKCE.
+
+```typescript
+const App: React.FC = () => {
+  // Включение PKCE: важно указать pkceMethod при инициализации
+  return (
+    <ReactKeycloakProvider
+      authClient={keycloak}
+      initOptions={{
+        onLoad: 'login-required',
+        pkceMethod: 'S256', // включает PKCE с SHA-256
+      }}
+    >
+      <div className="App">
+        <ReportPage />
+      </div>
+    </ReactKeycloakProvider>
+  );
+};
+```
+
+Фронтенд посылает `code-challenge` с запросом на авторизацию:
+
+![auth-request.PNG](Tasks/Task1/images/auth-request.PNG)
+
+На сервере `Keycloak` настроен PKCE:
+
+![pkce-settings.PNG](Tasks/Task1/images/pkce-settings.PNG)
+
 

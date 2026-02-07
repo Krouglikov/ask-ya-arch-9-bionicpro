@@ -1,0 +1,68 @@
+server:
+  port: ${SERVER_PORT:9090}
+  # Управление сессиями
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        secure: true
+        same-site: Strict
+      timeout: 30m
+
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-id: reports-frontend #reports-api
+            client-secret: ZFHkbda1JT8MK919PSgtgPZSDJ8sz4aE # oNwoLQdvJAvRcL89SydqCWCe5ry1jMgq # NB! так хранить секреты не надо
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/my-callback"
+            scope: openid
+        provider:
+          keycloak:
+            # Базовый URL-адрес сервера авторизации (Keycloak).
+            # Используется для автоматического получения метаданных провайдера,
+            # таких как endpoints и ключи подписи.
+            # Формат: ${AUTH_SERVER_URL}/realms/{realm-name}
+            issuer-uri: http://${KEYCLOAK_URL:localhost:8080}/realms/reports-realm
+            # Конечная точка для начала процесса авторизации.
+            # Пользователь будет перенаправлен сюда для входа.
+            # Обычно имеет вид: {base-url}/protocol/openid-connect/auth
+            authorization-uri: http://${KEYCLOAK_URL:localhost:8080}/realms/reports-realm/protocol/openid-connect/auth
+            # Конечная точка для обмена authorization code на access token.
+            # Используется бэкендом для получения токенов.
+            # Важно: должен указывать на внутренний адрес в Docker-сети.
+            # Пример: http://keycloak:8080/... (не localhost!)
+            token-uri: http://${KEYCLOAK_URL:localhost:8080}/realms/reports-realm/protocol/openid-connect/token
+            # Конечная точка для получения информации о пользователе (опционально).
+            # Вызывается после получения access token, если запрашивается профиль.
+            # Ответ содержит: sub, name, email и др.
+            user-info-uri: http://${KEYCLOAK_URL:localhost:8080}/realms/reports-realm/protocol/openid-connect/userinfo
+            # Адрес набора ключей JSON Web Key Set (JWKS).
+            # Используется для проверки подписи JWT-токенов (access_token, id_token),
+            # полученных от Keycloak. Spring Security автоматически загружает публичные ключи.
+            jwk-set-uri: http://${KEYCLOAK_URL:localhost:8080}/realms/reports-realm/protocol/openid-connect/certs
+
+# Дублирует сведения из Spring Security OAuth2 во имя простоты переключения на другой тип сервера авторизации
+auth:
+  # URL-ы сервера авторизации (в нашем случае, Keycloak)
+  server:
+    issuer-url: ${spring.security.oauth2.client.provider.keycloak.issuer-uri}
+    auth-url: ${spring.security.oauth2.client.provider.keycloak.authorization-uri}
+    token-url: ${spring.security.oauth2.client.provider.keycloak.token-uri}
+  # URL-ы сервиса авторизации (собственно, наш сервис)
+  service:
+    url: http://${AUTH_SERVICE_URL:localhost:9090}
+    client-id: ${spring.security.oauth2.client.registration.keycloak.client-id}
+    client-secret: ${spring.security.oauth2.client.registration.keycloak.client-secret}
+    scope: ${spring.security.oauth2.client.registration.keycloak.scope:openid}
+  session.timeout: ${AUTH_SESSION_TIMEOUT:10m}
+
+# Логирование
+logging:
+  level:
+    org.springframework.security: DEBUG
+    ask.example.yandex.architecture.sprint9.bionicpro: DEBUG
+

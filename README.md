@@ -48,3 +48,18 @@ const App: React.FC = () => {
 ![pkce-settings.PNG](Tasks/Task1/images/pkce-settings.PNG)
 
 
+## Задача 3. Обеспечить безопасное получение и хранение access-и refresh-токенов
+
+Запрос на доступ, получение токенов, возврат сессии на фронтенд: [AuthController.kt](bionicpro-auth/src/main/java/ask/example/yandex/architecture/sprint9/bionicpro/auth/api/AuthController.kt)
+
+Шифрование и хранение токенов в привязке к сессии: [TokenStore.kt](bionicpro-auth/src/main/java/ask/example/yandex/architecture/sprint9/bionicpro/auth/TokenStore.kt)
+
+Время жизни сессии `auth.session.timeout`: [application.yaml](bionicpro-auth/src/main/resources/application.yaml)
+
+Обновление токена и ротация сессий:  [AuthController.kt](bionicpro-auth/src/main/java/ask/example/yandex/architecture/sprint9/bionicpro/auth/api/AuthController.kt)
+
+Настройки Keycloak:
+
+![refresh-on.PNG](Tasks/Task1/images/refresh-on.PNG)
+
+![token-expires.PNG](Tasks/Task1/images/token-expires.PNG)

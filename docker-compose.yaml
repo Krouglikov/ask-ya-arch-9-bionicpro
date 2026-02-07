@@ -11,6 +11,9 @@ services:
       - ./postgres-keycloak-data:/var/lib/postgresql/data
     ports:
       - "5433:5432"
+    networks:
+      - bionicpro-network
+
   keycloak:
     image: quay.io/keycloak/keycloak:21.1
     environment:
@@ -20,15 +23,26 @@ services:
       KC_DB_URL: jdbc:postgresql://keycloak_db:5432/keycloak_db
       KC_DB_USERNAME: keycloak_user
       KC_DB_PASSWORD: keycloak_password
-    command: 
+    command:
       - start-dev
       - --import-realm
+      - --health-enabled=true
     volumes:
       - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json
     ports:
       - "8080:8080"
     depends_on:
-      - keycloak_db
+      keycloak_db:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    networks:
+      - bionicpro-network
+
   frontend:
     build:
       context: ./frontend
@@ -36,7 +50,30 @@ services:
     ports:
       - "3000:3000"
     environment:
-      REACT_APP_API_URL: http://localhost:8000
+      REACT_APP_API_URL: http://localhost:9090
       REACT_APP_KEYCLOAK_URL: http://localhost:8080
       REACT_APP_KEYCLOAK_REALM: reports-realm
       REACT_APP_KEYCLOAK_CLIENT_ID: reports-frontend
+    networks:
+      - bionicpro-network
+
+  bionicpro-auth:
+    build: ./bionicpro-auth
+    container_name: bionicpro-auth
+    ports:
+      - "9090:9090"
+    environment:
+      - SERVER_PORT=9090
+      - KEYCLOAK_URL=keycloak:8080 # http://
+      # Базовый URL сервиса bionicpro-auth внутри Docker-сети.
+      # Используется для корректного redirect_uri при OAuth2-потоке.
+      - AUTH_SERVICE_URL=bionicpro-auth:9090 # http://
+    depends_on:
+      # Зависимость от сервиса Keycloak. Должен быть healthy
+      - keycloak
+    networks:
+      - bionicpro-network
+
+networks:
+  bionicpro-network:
+    driver: bridge

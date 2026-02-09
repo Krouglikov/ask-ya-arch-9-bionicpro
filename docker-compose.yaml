@@ -43,6 +43,50 @@ services:
     networks:
       - bionicpro-network
 
+  openldap:
+    image: osixia/openldap:latest
+    container_name: openldap
+    hostname: openldap
+    ports:
+      - "389:389"
+      # ❌ Временно отключаем порт 636 (LDAPS)
+      # - "636:636"
+    volumes:
+      # ✅ Монтируем LDIF-файлы в /tmp/ldif — для дальнейшего копирования
+      - ./ldap:/tmp/ldif:ro
+      # Сертификаты
+      # ❌ Временно убираем монтирование сертификатов — они не нужны
+      # - ./openldap-data/certificates:/container/service/slapd/assets/certs
+      # База данных и конфиг slapd
+      - ./openldap-data/slapd/database:/var/lib/ldap
+      - ./openldap-data/slapd/config:/etc/ldap/slapd.d
+    environment:
+      # копирование LDIF-файлов без скрипта
+      - LDAP_SEED_INTERNAL_LDIF_PATH=/tmp/ldif
+      - LDAP_ORGANISATION=example
+      - LDAP_DOMAIN=example.com
+      - LDAP_ADMIN_USERNAME=admin
+      - LDAP_ADMIN_PASSWORD=admin_pass
+      - LDAP_CONFIG_PASSWORD=config_pass
+      - LDAP_BASE_DN=dc=example,dc=com
+      # ✅ Временно отключаем TLS
+      - LDAP_TLS=false
+      # - LDAP_TLS_CRT_FILENAME=server.crt
+      # - LDAP_TLS_KEY_FILENAME=server.key
+      # - LDAP_TLS_CA_CRT_FILENAME=bionicpro.com.ca.crt
+      # ✅ Разрешаем незашифрованную привязку (важно при отключенном TLS)
+      - LDAP_TLS_ENFORCE=false
+      - LDAP_READONLY_USER=true
+      - LDAP_READONLY_USER_USERNAME=user-ro
+      - LDAP_READONLY_USER_PASSWORD=ro_pass
+      # ✅ Включаем отладку
+      - DEBUG_ENTRYPOINT=1
+      - DEBUG_SERVICE=1
+    command:
+      - --loglevel=debug
+    networks:
+      - bionicpro-network
+
   frontend:
     build:
       context: ./frontend

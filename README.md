@@ -63,3 +63,11 @@ const App: React.FC = () => {
 ![refresh-on.PNG](Tasks/Task1/images/refresh-on.PNG)
 
 ![token-expires.PNG](Tasks/Task1/images/token-expires.PNG)
+
+## Задача 4. Добавить LDAP для возможности получения данных о пользователях представительства BionicPRO в другой стране
+
+OpenLDAP подключен: 
+
+![openldap-keycloak.png](Tasks/Task1/images/openldap-keycloak.png)
+
+Маппинг пользователей внесен в [realm-export.json](keycloak/realm-export.json)

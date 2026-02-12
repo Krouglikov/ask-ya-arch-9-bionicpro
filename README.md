@@ -81,3 +81,9 @@ OTP (One-Time-Password) сделан обязательным:
 Экспортированный из Keyclok файл конфигурации:
 
 [keycloak-results-export.json](keycloak/keycloak-results-export.json)
+
+## Задача 6. Добавить OAuth 2.0 от Яндекс ID
+
+Настроен провайдер в Keycloak:
+
+![yandex-configured.PNG](Tasks/Task1/images/yandex-configured.PNG)

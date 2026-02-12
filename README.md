@@ -71,3 +71,13 @@ OpenLDAP подключен:
 ![openldap-keycloak.png](Tasks/Task1/images/openldap-keycloak.png)
 
 Маппинг пользователей внесен в [realm-export.json](keycloak/realm-export.json)
+
+## Задача 5. Настройка MFA
+
+OTP (One-Time-Password) сделан обязательным:
+
+![OTP-required.PNG](Tasks/Task1/images/OTP-required.PNG)
+
+Экспортированный из Keyclok файл конфигурации:
+
+[keycloak-results-export.json](keycloak/keycloak-results-export.json)

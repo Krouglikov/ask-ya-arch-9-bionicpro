@@ -87,3 +87,12 @@ OTP (One-Time-Password) сделан обязательным:
 Настроен провайдер в Keycloak:
 
 ![yandex-configured.PNG](Tasks/Task1/images/yandex-configured.PNG)
+
+# Задание 2. Разработка сервиса отчётов
+
+## Задача 1. Архитектура решения для подготовки и получения отчётов
+
+Архитектура взаимодействия представлена на [диаграмме](Tasks/Task2/BionicPRO_C4_model.drawio.xml)
+
+![BionicPRO_C4_model.drawio.png](Tasks/Task2/BionicPRO_C4_model.drawio.png)
+

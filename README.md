@@ -96,3 +96,6 @@ OTP (One-Time-Password) сделан обязательным:
 
 ![BionicPRO_C4_model.drawio.png](Tasks/Task2/BionicPRO_C4_model.drawio.png)
 
+## Задача 2. Разработка Airflow DAG и настройка на запуск по расписанию
+
+Файлы для реализации ETL на Apache Airflow размещены в [/airflow](airflow)

@@ -156,54 +156,6 @@ class AuthController(
     }
 
     /**
-     * Защищённый эндпоинт, требующий активной сессии.
-     *
-     * Проверяет валидность `access_token`. При необходимости обновляет его с помощью `refresh_token`.
-     * Реализует ротацию сессии: генерирует новый `JSESSIONID` при каждом обращении.
-     *
-     * @param request HTTP-запрос, используется для извлечения сессии
-     * @param response HTTP-ответ, используется для установки новой cookie
-     * @return JSON с данными и новым идентификатором сессии
-     * @responseHeader Set-Cookie Устанавливает новый `JSESSIONID` (ротация сессии)
-     * @statuscode 200 Успешный ответ с данными
-     * @statuscode 401 Если сессия не найдена или токены недействительны
-     */
-    @GetMapping("/api/reports")
-    fun getProtectedData(request: HttpServletRequest, response: HttpServletResponse): ResponseEntity<Map<String, Any>> {
-        val sessionId = request.session.id
-        val sessionTokens = TokenStore.getSession(sessionId)
-            ?: return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build()
-
-        val expiryDate = sessionTokens.accessToken.expiresAt
-        if (expiryDate!= null && expiryDate.isBefore(Instant.now())) {
-            try {
-                val refreshed = tokenService.refreshTokens(sessionTokens.refreshToken)
-                sessionTokens.updateTokens(refreshed.accessToken, refreshed.refreshToken)
-                TokenStore.saveSession(sessionId, sessionTokens)
-            } catch (e: Exception) {
-                TokenStore.deleteSession(sessionId)
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build()
-            }
-        }
-
-        val newSessionId = UUID.randomUUID().toString()
-        TokenStore.saveSession(newSessionId, sessionTokens)
-        TokenStore.deleteSession(sessionId)
-
-        val newCookie = ResponseCookie.from("JSESSIONID", newSessionId)
-            .httpOnly(true)
-            .secure(true)
-            .path("/")
-            .maxAge(sessionTimeout)
-            .sameSite("Strict")
-            .build()
-
-        response.addHeader(HttpHeaders.SET_COOKIE, newCookie.toString())
-
-        return ResponseEntity.ok(mapOf("data" to "secret", "newSessionId" to newSessionId))
-    }
-
-    /**
      * Завершает сессию пользователя.
      *
      * Удаляет сессию с сервера и очищает cookie на клиенте.

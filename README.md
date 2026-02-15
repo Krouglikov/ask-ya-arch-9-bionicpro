@@ -47,16 +47,18 @@ const App: React.FC = () => {
 
 ![pkce-settings.PNG](Tasks/Task1/images/pkce-settings.PNG)
 
-
 ## Задача 3. Обеспечить безопасное получение и хранение access-и refresh-токенов
 
-Запрос на доступ, получение токенов, возврат сессии на фронтенд: [AuthController.kt](bionicpro-auth/src/main/java/ask/example/yandex/architecture/sprint9/bionicpro/auth/api/AuthController.kt)
+Запрос на доступ, получение токенов, возврат сессии на
+фронтенд: [AuthController.kt](bionicpro-auth/src/main/java/ask/example/yandex/architecture/sprint9/bionicpro/auth/api/AuthController.kt)
 
-Шифрование и хранение токенов в привязке к сессии: [TokenStore.kt](bionicpro-auth/src/main/java/ask/example/yandex/architecture/sprint9/bionicpro/auth/TokenStore.kt)
+Шифрование и хранение токенов в привязке к
+сессии: [TokenStore.kt](bionicpro-auth/src/main/java/ask/example/yandex/architecture/sprint9/bionicpro/auth/TokenStore.kt)
 
 Время жизни сессии `auth.session.timeout`: [application.yaml](bionicpro-auth/src/main/resources/application.yaml)
 
-Обновление токена и ротация сессий:  [AuthController.kt](bionicpro-auth/src/main/java/ask/example/yandex/architecture/sprint9/bionicpro/auth/api/AuthController.kt)
+Обновление токена и ротация
+сессий:  [AuthController.kt](bionicpro-auth/src/main/java/ask/example/yandex/architecture/sprint9/bionicpro/auth/api/AuthController.kt)
 
 Настройки Keycloak:
 
@@ -66,7 +68,7 @@ const App: React.FC = () => {
 
 ## Задача 4. Добавить LDAP для возможности получения данных о пользователях представительства BionicPRO в другой стране
 
-OpenLDAP подключен: 
+OpenLDAP подключен:
 
 ![openldap-keycloak.png](Tasks/Task1/images/openldap-keycloak.png)
 
@@ -99,3 +101,23 @@ OTP (One-Time-Password) сделан обязательным:
 ## Задача 2. Разработка Airflow DAG и настройка на запуск по расписанию
 
 Файлы для реализации ETL на Apache Airflow размещены в [/airflow](airflow)
+
+## Задачи 3, 4. Разработка бэкенд-части приложения для API. Реализовать ограничение доступа к эндпоинту отчётности.
+
+Реализация бэкэнд находится в [bionicpro-auth](bionicpro-auth)
+
+# Задание 3. Снижение нагрузки на базу данных
+
+После внедрении фичи о получении пользовательской отчётности нагрузка на базу данных отчётности существенно возросла.
+Пользователи стали часто запрашивать свои отчёты. Но поскольку данные обновляются с помощью ETL-процесса по расписанию,
+на эти запросы пользователи получают одинаковые отчёты.
+Ваша задача — во-первых, снизить нагрузку на OLAP-базу, исключив необходимость повторных запросов для уже сформированных
+отчётов, а во-вторых, разработать механизм, который будет сохранять отчёты по пользователям в объектное хранилище S3 и
+раздавать их через CDN.
+Что нужно сделать
+Добавьте в API-сервис реализацию записи сформированных отчётов в объектное хранилище, поддерживающее S3 API (Ceph,
+Minio). Конфигурация развёртывания Minio находится в репозитории спринта.
+При запросе отчёта сервис сначала проверяет наличие отчёта в S3. Если он там есть, то отдаёт ссылку на CDN. Если же
+отчёт не обнаружен, сервис должен его сгенерировать, положить в S3 и отдать ссылку на CDN в ответе. Для эмуляции CDN
+необходимо поднять и настроить Nginx как reverse proxy c включённым кешированием статических файлов.
+Продумать механизм обновления кеша в CDN и структуру хранения отчётов в S3 для быстрого доступа.

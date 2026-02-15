@@ -44,6 +44,20 @@ spring:
             # Используется для проверки подписи JWT-токенов (access_token, id_token),
             # полученных от Keycloak. Spring Security автоматически загружает публичные ключи.
             jwk-set-uri: http://${KEYCLOAK_URL:localhost:8080}/realms/reports-realm/protocol/openid-connect/certs
+  datasource:
+    url: jdbc:postgresql://${DATASOURCE_URL:postgres-olap:5432}/bionicpro-olap
+    username: ${SPRING_DATASOURCE_USERNAME:airflow}
+    password: ${SPRING_DATASOURCE_PASSWORD:airflow}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate  # Не изменяем схему — таблица уже создана ETL
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
 
 # Дублирует сведения из Spring Security OAuth2 во имя простоты переключения на другой тип сервера авторизации
 auth:

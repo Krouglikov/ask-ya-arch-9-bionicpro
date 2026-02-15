@@ -112,9 +112,15 @@ services:
       # Базовый URL сервиса bionicpro-auth внутри Docker-сети.
       # Используется для корректного redirect_uri при OAuth2-потоке.
       - AUTH_SERVICE_URL=bionicpro-auth:9090 # http://
+      - DATASOURCE_URL=postgres-olap:5432
+      - SPRING_DATASOURCE_USERNAME=airflow
+      - SPRING_DATASOURCE_PASSWORD=airflow
     depends_on:
       # Зависимость от сервиса Keycloak. Должен быть healthy
-      - keycloak
+      keycloak:
+        condition: service_healthy
+      postgres-olap:
+        condition: service_healthy
     networks:
       - bionicpro-network
 

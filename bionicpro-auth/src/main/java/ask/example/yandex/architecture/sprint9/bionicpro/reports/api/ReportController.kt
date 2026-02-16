@@ -4,7 +4,10 @@ import ask.example.yandex.architecture.sprint9.bionicpro.auth.TokenService
 import ask.example.yandex.architecture.sprint9.bionicpro.auth.TokenStore
 import ask.example.yandex.architecture.sprint9.bionicpro.reports.entity.ReportEntity
 import ask.example.yandex.architecture.sprint9.bionicpro.reports.service.EtlMetadataRepository
+import ask.example.yandex.architecture.sprint9.bionicpro.reports.service.OlapReportService
 import ask.example.yandex.architecture.sprint9.bionicpro.reports.service.ReportRepository
+import ask.example.yandex.architecture.sprint9.bionicpro.reports.service.S3Service
+import com.fasterxml.jackson.databind.ObjectMapper
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.beans.factory.annotation.Value
@@ -29,7 +32,11 @@ class ReportController(
     private val reportRepository: ReportRepository,
     private val etlMetadataRepository: EtlMetadataRepository,
     private val tokenService: TokenService,
-    @Value("\${auth.session.timeout}") private val sessionTimeout: Duration
+    private val s3Service: S3Service,
+    private val olapService: OlapReportService,
+    private val objectMapper: ObjectMapper,
+    @Value("\${auth.session.timeout}") private val sessionTimeout: Duration,
+    @Value("\${cdn.base.url}") private val cdnBaseUrl: String // например: http://localhost:8080/reports
 ) {
 
     private val log = org.slf4j.LoggerFactory.getLogger(javaClass)
@@ -77,6 +84,29 @@ class ReportController(
             ResponseEntity.ok(report)
         }
     }
+
+    // Новый эндпоинт: получение ежедневного отчёта через S3 + CDN
+    @GetMapping("/daily")
+    fun getDailyReport(): ResponseEntity<String> {
+        val userId = getCurrentUserId();
+        val date = LocalDate.now().toString();
+        val reportKey = "reports/$userId/daily_$date.json";
+        // 1. Проверяем наличие в S3
+        if (s3Service.exists(reportKey)) {
+            val cdnUrl = "$cdnBaseUrl/$reportKey";
+            return ResponseEntity.ok(cdnUrl);
+        } else {
+            // 2. Генерируем отчёт (запрос к OLAP)
+            val data = olapService.generateDailyReport(userId);
+            // 3. Сохраняем в MinIO
+            val s3Contents = objectMapper.writeValueAsString(data);
+            s3Service.upload(reportKey, s3Contents);
+            // 4. Возвращаем ссылку на CDN
+            val cdnUrl = "$cdnBaseUrl/$reportKey";
+            return ResponseEntity.ok(cdnUrl);
+        }
+    }
+
 
     private fun getCurrentUserId(): Int { //todo context?
         return SecurityContextHolder.getContext().authentication.principal as Int
@@ -139,7 +169,6 @@ class ReportController(
             throw IllegalArgumentException("Invalid token format")
         }
         val decodedPayload = String(Base64.getUrlDecoder().decode(parts[1]))
-        val objectMapper = com.fasterxml.jackson.databind.ObjectMapper()
         val claims: Map<String, Any?> = objectMapper.readValue(decodedPayload, Map::class.java) as Map<String, Any?>
         // Возвращаем только нужные поля
         val userInfo = mapOf(

@@ -57,7 +57,20 @@ spring:
       hibernate:
         format_sql: true
         dialect: org.hibernate.dialect.PostgreSQLDialect
+  cloud:
+    aws:
+      credentials:
+        access-key: ${S3_ACCESS_KEY}
+        secret-key: ${S3_SECRET_KEY}
+      region:
+        static: ${S3_REGION:us-east-1}
+      s3:
+        endpoint: ${S3_ENDPOINT:http://localhost:9000}
+        bucket-name: ${S3_BUCKET:reports-bucket}
 
+cdn:
+  base:
+    url: ${CDN_BASE_URL:http://localhost:8080/reports}
 
 # Дублирует сведения из Spring Security OAuth2 во имя простоты переключения на другой тип сервера авторизации
 auth:

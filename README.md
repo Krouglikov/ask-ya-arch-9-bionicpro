@@ -111,3 +111,14 @@ OTP (One-Time-Password) сделан обязательным:
 Реализация бэкэнд находится в [bionicpro-auth](bionicpro-auth)
 
 Добавлен файл конфигурации Nginx с настройками reverse proxy: [nginx-cdn.conf](nginx/nginx-cdn.conf)
+
+# Задание 4. Повышение оперативности и стабильности работы CRM
+
+Файл конфигурации debezium-connector захвата данных из БД
+CRM: [debezium-connector.json](debezium/debezium-connector.json)
+
+Скрипты приёма данных через механизм KafkaEngine и код создания MaterializedView для витрины в Clickhouse:
+
+* [init_clickhouse.sql](clickhouse/init_clickhouse.sql)
+* [clickhouse-matview.sql](clickhouse/clickhouse-matview.sql)
+

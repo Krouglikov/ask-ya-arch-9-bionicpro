@@ -125,5 +125,133 @@
         "secret": "oNwoLQdvJAvRcL89SydqCWCe5ry1jMgq", 
         "bearerOnly": true
       }
-    ]
-  }
+    ],
+    "components": {
+      "org.keycloak.storage.UserStorageProvider": [
+        {
+          "id": "b31f8c07-5f0f-4aea-95c0-8722b503828c",
+          "name": "openLdap",
+          "providerId": "ldap",
+          "subComponents": {
+            "org.keycloak.storage.ldap.mappers.LDAPStorageMapper": [
+              {
+                "id": "9945b745-b518-48e4-8518-254874628b84",
+                "name": "bionicpro-mapper",
+                "providerId": "role-ldap-mapper",
+                "subComponents": {},
+                "config": {
+                  "membership.user.ldap.attribute": [
+                    "uid"
+                  ],
+                  "role.name.ldap.attribute": [
+                    "cn"
+                  ],
+                  "use.realm.roles.mapping": [
+                    "true"
+                  ],
+                  "role.object.classes": [
+                    "groupOfNames"
+                  ],
+                  "mode": [
+                    "READ_ONLY"
+                  ],
+                  "roles.dn": [
+                    "ou=Groups,dc=example,dc=com"
+                  ],
+                  "user.roles.retrieve.strategy": [
+                    "LOAD_ROLES_BY_MEMBER_ATTRIBUTE"
+                  ],
+                  "membership.ldap.attribute": [
+                    "member"
+                  ],
+                  "memberof.ldap.attribute": [
+                    "memberOf"
+                  ]
+                }
+              }
+            ]
+          },
+          "config": {
+            "pagination": [
+              "false"
+            ],
+            "fullSyncPeriod": [
+              "-1"
+            ],
+            "startTls": [
+              "false"
+            ],
+            "usersDn": [
+              "ou=People,dc=example,dc=com"
+            ],
+            "connectionPooling": [
+              "false"
+            ],
+            "cachePolicy": [
+              "DEFAULT"
+            ],
+            "useKerberosForPasswordAuthentication": [
+              "false"
+            ],
+            "importEnabled": [
+              "true"
+            ],
+            "enabled": [
+              "true"
+            ],
+            "bindDn": [
+              "cn=admin,dc=example,dc=com"
+            ],
+            "usernameLDAPAttribute": [
+              "uid"
+            ],
+            "bindCredential": [
+              "**********"
+            ],
+            "changedSyncPeriod": [
+              "-1"
+            ],
+            "vendor": [
+              "other"
+            ],
+            "uuidLDAPAttribute": [
+              "entryUUID"
+            ],
+            "connectionUrl": [
+              "ldap://openldap:389"
+            ],
+            "allowKerberosAuthentication": [
+              "false"
+            ],
+            "syncRegistrations": [
+              "true"
+            ],
+            "authType": [
+              "simple"
+            ],
+            "useTruststoreSpi": [
+              "ldapsOnly"
+            ],
+            "usePasswordModifyExtendedOp": [
+              "false"
+            ],
+            "trustEmail": [
+              "false"
+            ],
+            "userObjectClasses": [
+              "inetOrgPerson, organizationalPerson"
+            ],
+            "rdnLDAPAttribute": [
+              "uid"
+            ],
+            "editMode": [
+              "READ_ONLY"
+            ],
+            "validatePasswordPolicy": [
+              "false"
+            ]
+          }
+        }
+      ]
+    }
+}

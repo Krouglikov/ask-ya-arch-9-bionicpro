@@ -1,0 +1,28 @@
+{
+  "name": "crm-cdc-connector",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "database.hostname": "postgres-crm",
+    "database.port": "5432",
+    "database.user": "debezium",
+    "database.password": "debezium",
+    "database.dbname": "crm",
+    "database.server.name": "crm-server",
+    "table.include.list": "public.customers",
+    "plugin.name": "pgoutput",
+    "slot.name": "debezium_crm_slot",
+    "publication.autocreate.mode": "filtered",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": false,
+    "value.converter.schemas.enable": false,
+    "topic.prefix": "cdc.crm",
+    "snapshot.mode": "initial",
+    "snapshot.locking.mode": "minimal",
+    "internal.snapshot.min.tables": 1,
+    "decimal.handling.mode": "string",
+    "hstore.handling.mode": "json",
+    "poll.interval.ms": 500,
+    "tasks.max": "1"
+  }
+}

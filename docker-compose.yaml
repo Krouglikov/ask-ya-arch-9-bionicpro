@@ -3,6 +3,7 @@ version: '3.8'
 services:
   keycloak_db:
     image: postgres:14
+    container_name: keycloak_db
     environment:
       POSTGRES_DB: keycloak_db
       POSTGRES_USER: keycloak_user
@@ -16,6 +17,7 @@ services:
 
   keycloak:
     image: quay.io/keycloak/keycloak:21.1
+    container_name: keycloak
     environment:
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
@@ -335,12 +337,13 @@ services:
       - "8123:8123"
       - "9002:9000"
     volumes:
-      - ./init_clickhouse.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./clickhouse/init_clickhouse.sql:/docker-entrypoint-initdb.d/init.sql
     networks:
       - bionicpro-network
 
   kafka-connect:
     image: debezium/connect:2.3
+    container_name: kafka-connect
     environment:
       - BOOTSTRAP_SERVERS=kafka:9092
       - GROUP_ID=connect-group
@@ -355,7 +358,8 @@ services:
       - bionicpro-network
 
   zookeeper:
-    image: confluentinc/cp-zookeeper:7.3.0
+    image: confluentinc/cp-zookeeper:7.8.6
+    container_name: zookeeper
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_TICK_TIME: 2000
@@ -365,7 +369,8 @@ services:
       - bionicpro-network
 
   kafka:
-    image: confluentinc/cp-kafka:7.3.0
+    image: confluentinc/cp-kafka:7.8.6
+    container_name: kafka
     depends_on:
       - zookeeper
     ports:

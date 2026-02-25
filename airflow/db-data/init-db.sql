@@ -1,2 +1,2 @@
-CREATE DATABASE bionicpro-olap;
-GRANT ALL PRIVILEGES ON DATABASE bionicpro-olap TO airflow;
+CREATE DATABASE bionicpro_olap;
+GRANT ALL PRIVILEGES ON DATABASE bionicpro_olap TO airflow;

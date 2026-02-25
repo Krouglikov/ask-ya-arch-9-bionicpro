@@ -45,7 +45,7 @@ spring:
             # полученных от Keycloak. Spring Security автоматически загружает публичные ключи.
             jwk-set-uri: http://${KEYCLOAK_URL:localhost:8080}/realms/reports-realm/protocol/openid-connect/certs
   datasource:
-#    url: jdbc:postgresql://${DATASOURCE_URL:postgres-olap:5432}/bionicpro-olap
+#    url: jdbc:postgresql://${DATASOURCE_URL:postgres-olap:5432}/bionicpro_olap
     username: ${SPRING_DATASOURCE_USERNAME:airflow}
     password: ${SPRING_DATASOURCE_PASSWORD:airflow}
 #    driver-class-name: org.postgresql.Driver
